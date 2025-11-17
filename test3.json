@@ -1,0 +1,42 @@
+{
+  "capacity": {"CPU": 4, "RAM": 4},
+  "targets": ["all"],
+  "nodes": [
+    {
+      "id": "py1_task",
+      "deps": [],
+      "action": {
+        "type": "py",
+        "code": "import time\ndef py1(input_file, output_file):\n    import random\n    n = 5\n    output = []\n    for _ in range(n):\n        a,b = random.randint(0, 100), random.randint(0, 100)\n        output.append((a,b))\n    with open(output_file, 'w') as f:\n        for a,b in output:\n            f.write(f\"{a} {b}\\n\")\n    time.sleep(10)\n\npy1('input_dummy.txt', 'py1_out.txt')"
+      },
+      "outputs": ["py1_out.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "py2_task",
+      "deps": [],
+      "action": {
+        "type": "py",
+        "code": "import time\ndef py2(input_file, output_file):\n    input = []\n    with open(input_file, 'r') as f:\n        for l in f.readlines():\n            l = l.strip()\n            if len(l) > 0:\n                a,b = l.split(' ')\n                input.append((int(a),int(b)))\n    output = []\n    for a,b in input:\n        output.append(a+b)\n    with open(output_file, 'w') as f:\n        for c in output:\n            f.write(f\"{c}\\n\")\n    time.sleep(3)\n\npy2('py1_out.txt', 'py2_out.txt')"
+      },
+      "outputs": ["py2_out.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "py3_task",
+      "deps": [],
+      "action": {
+        "type": "py",
+        "code": "import time\ndef py3(input_file, output_file):\n    input = []\n    with open(input_file, 'r') as f:\n        for l in f.readlines():\n            l = l.strip()\n            if len(l) > 0:\n                input.append(int(l))\n    result = sum(input)\n    with open(output_file, 'w') as f:\n        f.write(f\"{result}\")\n    time.sleep(5)\n\npy3('py2_out.txt', 'py3_out.txt')"
+      },
+      "outputs": ["py3_out.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "all",
+      "deps": ["py1_task", "py2_task", "py3_task"],
+      "action": null,
+      "outputs": []
+    }
+  ]
+}

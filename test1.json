@@ -1,0 +1,40 @@
+{
+  "capacity": {"CPU": 4, "RAM": 8},
+  "targets": ["all", "task_a"],
+  "nodes": [
+    {
+      "id": "create_dir",
+      "deps": [],
+      "action": {"type": "shell", "cmd": "if not exist output mkdir output"},
+      "outputs": [],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "task_a",
+      "deps": ["create_dir"],
+      "action": {"type": "shell", "cmd": "echo Task A done > output/a.txt && timeout /t 2 > nul"},
+      "outputs": ["output/a.txt"],
+      "resources": {"CPU": 1, "RAM": 2}
+    },
+    {
+      "id": "task_b",
+      "deps": ["create_dir"],
+      "action": {"type": "shell", "cmd": "echo Task B done > output/b.txt && timeout /t 2 > nul"},
+      "outputs": ["output/b.txt"],
+      "resources": {"CPU": 1, "RAM": 2}
+    },
+    {
+      "id": "combine",
+      "deps": ["task_a", "task_b"],
+      "action": {"type": "shell", "cmd": "type output\\a.txt output\\b.txt > output\\combined.txt"},
+      "outputs": ["output/combined.txt"],
+      "resources": {"CPU": 0.5, "RAM": 1}
+    },
+    {
+      "id": "all",
+      "deps": ["combine"],
+      "action": null,
+      "outputs": []
+    }
+  ]
+}

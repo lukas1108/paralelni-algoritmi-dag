@@ -1,0 +1,47 @@
+{
+  "capacity": {"CPU": 4, "RAM": 4},
+  "targets": ["all", "prepare_docs"],
+  "nodes": [
+    {
+      "id": "task1",
+      "deps": [],
+      "action": {"type": "shell", "cmd": "echo Step 1 > step1.txt && timeout /t 2 > nul"},
+      "outputs": ["step1.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "task2",
+      "deps": [],
+      "action": {"type": "shell", "cmd": "echo Step 2 > step2.txt && timeout /t 2 > nul"},
+      "outputs": ["step2.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "combine_steps",
+      "deps": ["task1", "task2"],
+      "action": {"type": "shell", "cmd": "type step1.txt step2.txt > combined.txt && timeout /t 1 > nul"},
+      "outputs": ["combined.txt"],
+      "resources": {"CPU": 1, "RAM": 1}
+    },
+    {
+      "id": "task3",
+      "deps": ["combine_steps"],
+      "action": {"type": "shell", "cmd": "echo Additional info > extra.txt && timeout /t 1 > nul"},
+      "outputs": ["extra.txt"],
+      "resources": {"CPU": 0.5, "RAM": 0.5}
+    },
+    {
+      "id": "prepare_docs",
+      "deps": [],
+      "action": {"type": "shell", "cmd": "echo Docs prepared > docs.txt && timeout /t 1 > nul"},
+      "outputs": ["docs.txt"],
+      "resources": {"CPU": 0.5, "RAM": 1}
+    },
+    {
+      "id": "all",
+      "deps": ["task3", "prepare_docs"],
+      "action": null,
+      "outputs": []
+    }
+  ]
+}
